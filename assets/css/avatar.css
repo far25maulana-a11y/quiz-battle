@@ -1,0 +1,90 @@
+/* =====================================================================
+   Karakter siswa: tubuh SVG dengan foto di lingkaran kepalanya.
+   Dipakai di halaman masuk, ruang tunggu, hasil, podium, dan balapan.
+   ===================================================================== */
+
+/* Kepala pada gambar 120 x 172 berpusat di (60, 70) dengan jari-jari 30. */
+.avatar { position: relative; display: block; width: 100%; aspect-ratio: 120 / 172; transform-origin: 50% 100%; }
+.avatar svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.avatar-photo { position: absolute; left: 24.6%; top: 23%; width: 50.8%; aspect-ratio: 1; height: auto; border-radius: 50%; object-fit: cover; }
+
+/* Karakter kembar dalam satu ruang: warna tubuhnya diganti. */
+.color-1 { --k1: #ff7eb6; --k2: #c93f80; }
+.color-2 { --k1: #3fd0c0; --k2: #15877b; }
+.color-3 { --k1: #ffb52e; --k2: #c57a00; }
+
+/* --- Gerakan --------------------------------------------------------- */
+.avatar.is-idle { animation: avatar-breathe 1.5s ease-in-out infinite alternate; }
+.avatar.is-running { animation: avatar-bounce .2s ease-in-out infinite alternate; }
+.avatar.is-running .leg-a { animation: avatar-step .4s ease-in-out infinite; }
+.avatar.is-running .leg-b { animation: avatar-step .4s ease-in-out -.2s infinite; }
+.avatar.is-running .arm-a { animation: avatar-swing .4s ease-in-out -.2s infinite; }
+.avatar.is-running .arm-b { animation: avatar-swing .4s ease-in-out infinite; }
+.avatar.is-happy { animation: avatar-jump .55s cubic-bezier(.3, 0, .4, 1) infinite alternate; }
+.avatar.is-happy .arm-a { animation: avatar-cheer .28s ease-in-out infinite alternate; }
+.avatar.is-happy .arm-b { animation: avatar-cheer-right .28s ease-in-out infinite alternate; }
+.avatar.is-sad { animation: avatar-droop 1.6s ease-in-out infinite alternate; }
+.avatar.is-sad::after { content: ""; position: absolute; right: 12%; top: 22%; width: 9%; aspect-ratio: .8; background: #8fdcff; border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%; animation: avatar-sweat 1.6s ease-in infinite; }
+.avatar .tail { animation: avatar-wag .5s ease-in-out infinite alternate; }
+.avatar .wing { animation: avatar-flutter .12s linear infinite alternate; }
+.avatar .flame { animation: avatar-flame .16s linear infinite alternate; }
+
+@keyframes avatar-breathe { from { transform: scale(1, 1); } to { transform: scale(1.02, .965); } }
+@keyframes avatar-bounce { from { transform: translateY(0) rotate(3deg); } to { transform: translateY(-7%) rotate(8deg); } }
+@keyframes avatar-step { 0%, 100% { transform: rotate(-38deg) translateY(-2px); } 50% { transform: rotate(38deg) translateY(-2px); } }
+@keyframes avatar-swing { 0%, 100% { transform: rotate(-28deg); } 50% { transform: rotate(32deg); } }
+@keyframes avatar-jump { from { transform: translateY(0) scale(1.04, .94); } to { transform: translateY(-15%) scale(.98, 1.03); } }
+@keyframes avatar-hop { from { transform: translateY(0) scale(1.03, .96); } to { transform: translateY(-6%); } }
+@keyframes avatar-cheer { from { transform: rotate(60deg); } to { transform: rotate(105deg); } }
+@keyframes avatar-cheer-right { from { transform: rotate(-60deg); } to { transform: rotate(-105deg); } }
+@keyframes avatar-droop { from { transform: rotate(-3deg) scale(1, .97); } to { transform: rotate(-6deg) scale(1.02, .93); } }
+@keyframes avatar-sweat { from { transform: translateY(0); opacity: 1; } to { transform: translateY(260%); opacity: 0; } }
+@keyframes avatar-wag { from { transform: rotate(-6deg); } to { transform: rotate(8deg); } }
+@keyframes avatar-flutter { from { transform: scaleY(1); } to { transform: scaleY(.55); } }
+@keyframes avatar-flame { from { transform: scaleY(.8); } to { transform: scaleY(1.2); } }
+
+/* --- Memilih karakter di halaman masuk --------------------------------- */
+.picker { min-width: 0; }
+.picker legend { font-size: 1rem; float: none; }
+.picker-stage { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 1rem; align-items: center; background: linear-gradient(104deg, #3a2196 0 47%, #10469f 53%); border-radius: 18px 18px 0 0; padding: .4rem 1rem .8rem; }
+.picker-tools { display: grid; gap: .5rem; }
+.picker-tools .form-text { color: #dfe3ff; line-height: 1.35; }
+.picker-tools .form-label { font-size: .88rem; line-height: 1.3; margin-bottom: .1rem; }
+.picker-tools .btn { --bs-btn-padding-x: .5rem; position: relative; white-space: nowrap; }
+.picker-tools .btn:focus-within { outline: 3px solid var(--yellow); outline-offset: 2px; }
+.picker-tools .btn-quiet { --bs-btn-bg: rgba(7, 11, 38, .55); --bs-btn-border-color: transparent; }
+.picker-tools .btn-remove { --bs-btn-color: #ffc4cf; }
+.picker canvas { cursor: grab; touch-action: none; box-shadow: 0 0 0 2px var(--yellow); }
+.picker canvas:active { cursor: grabbing; }
+@media (hover: hover) and (pointer: fine) { .only-touch { display: none; } }
+.picker-shelf { position: relative; width: 0; min-width: 100%; display: flex; gap: .3rem; overflow-x: auto; background: var(--navy-800); border-radius: 0 0 18px 18px; padding: .5rem; scrollbar-width: thin; scrollbar-color: var(--navy-600) transparent; }
+.picker-shelf label { flex: none; width: 62px; padding: 4px 6px 6px; border-radius: 12px; cursor: pointer; border: 2px solid transparent; }
+.picker-shelf label:hover { background: var(--navy-700); }
+.picker-shelf label:has(input:checked) { background: var(--navy-700); border-color: var(--yellow); }
+.picker-shelf label:has(input:focus-visible) { outline: 3px solid var(--yellow); outline-offset: 1px; }
+
+/* --- Ruang tunggu -------------------------------------------------------- */
+.my-avatar { width: min(46vw, 180px); }
+.name-wall.with-avatars { gap: .9rem .5rem; }
+.name-wall.with-avatars li { width: 116px; padding: 0; background: none; text-align: center; }
+.name-wall.with-avatars button { width: 100%; }
+.name-wall.with-avatars button:hover { text-decoration: none; }
+.name-wall.with-avatars button:hover .name { text-decoration: line-through; }
+.with-avatars .avatar-slot { display: block; width: 88px; margin: 0 auto -.2rem; }
+.with-avatars .name { display: block; padding: .3rem .5rem; border-radius: 10px; line-height: 1.2; background: #3a2196; }
+.with-avatars li:nth-child(even) .name { background: #10469f; }
+.with-avatars li:nth-child(3n) .avatar { animation-delay: -.5s; }
+.with-avatars li:nth-child(3n + 1) .avatar { animation-delay: -1s; }
+
+/* --- Lintasan kecil di HP siswa -------------------------------------------- */
+.mini-race { position: relative; height: 104px; margin-bottom: 1.1rem; border-radius: var(--radius-panel); overflow: hidden; background: linear-gradient(#26307f 0 62%, #3a2196 62%); }
+.mini-race::before { content: ""; position: absolute; left: 0; right: 0; bottom: 18px; border-top: 3px dashed rgba(255, 255, 255, .45); }
+.mini-race::after { content: ""; position: absolute; right: 18px; top: 0; bottom: 0; width: 20px; background: repeating-conic-gradient(#fff 0 25%, #0c123a 0 50%) 0 0 / 10px 10px; }
+.mini-runner { position: absolute; z-index: 1; bottom: 8px; left: 10px; width: 60px; transform: translateX(calc(var(--at) * (min(100vw, 720px) - 32px - 78px))); transition: transform 1.9s cubic-bezier(.4, 0, .3, 1); }
+
+/* --- Podium ------------------------------------------------------------------- */
+.podium .winner { position: relative; width: clamp(74px, 20vw, 112px); margin-top: .9rem; margin-bottom: -.35rem; }
+.podium .spot-1 .winner { width: clamp(92px, 25vw, 144px); }
+.podium .avatar.is-happy { animation-name: avatar-hop; }
+.podium .winner .medal { position: absolute; right: -8%; bottom: 2%; width: 40%; margin: 0; }
+.podium .top .pts { margin-bottom: 0; }

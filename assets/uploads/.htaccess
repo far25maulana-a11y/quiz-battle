@@ -1,0 +1,15 @@
+# Folder unggahan hanya boleh menyajikan gambar dan musik. Skrip apa pun ditolak.
+Options -Indexes -ExecCGI
+Require all denied
+<FilesMatch "^[a-f0-9]{32}\.(jpg|png|webp|gif|mp3|ogg|wav|m4a)$">
+    Require all granted
+</FilesMatch>
+<IfModule mod_mime.c>
+    AddType audio/mpeg .mp3
+    AddType audio/ogg .ogg
+    AddType audio/wav .wav
+    AddType audio/mp4 .m4a
+</IfModule>
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+</IfModule>

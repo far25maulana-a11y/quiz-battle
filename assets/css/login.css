@@ -1,0 +1,74 @@
+/* =====================================================================
+   HALAMAN LOGIN DAN DAFTAR AKUN GURU
+   Panggung biru untuk logo dan panel gelap untuk formulir, dipisah garis
+   emas miring seperti pada halaman lain. Gambar bergeraknya ada di
+   assets/js/login.js.
+   ===================================================================== */
+
+.login {
+  --tilt: 104deg;  /* kemiringan garis emas */
+  --split: 57%;    /* letak garis emas; makin besar, panggung logo makin lebar */
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: 56fr 44fr;
+  align-items: center;
+  background: linear-gradient(var(--tilt),
+    #5b2be0 0, var(--blue) calc(var(--split) - 9px),
+    var(--yellow) calc(var(--split) - 8.5px) calc(var(--split) + 8.5px),
+    var(--navy-900) calc(var(--split) + 9px));
+}
+
+/* Kanvas: satu di belakang isi halaman, satu di depan untuk cahaya kursor. */
+.login-scene { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+.login-light { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1200; pointer-events: none; }
+
+/* --- Logo ------------------------------------------------------------ */
+.login-stage { display: grid; place-items: center; padding: 2rem; }
+.login-logo { display: block; width: min(100%, 40vw, 680px); animation: login-logo-in .7s cubic-bezier(.2, 1.5, .4, 1) backwards; }
+.login-logo img { display: block; width: 100%; height: auto; animation: login-float 6s ease-in-out .7s infinite alternate; }
+
+/* --- Formulir -------------------------------------------------------- */
+.login-panel { width: min(100% - 3rem, 390px); margin-inline: auto calc(10vw - 5rem); padding-block: 2rem; animation: login-panel-in .5s ease-out .15s backwards; }
+.login-panel h1 { font-size: clamp(1.7rem, 1.2rem + 1.6vw, 2.4rem); margin-bottom: 1.8rem; }
+.login-panel .form-control { min-height: 58px; padding-inline: 1.1rem; background: var(--navy-800); border: 2px solid var(--navy-600); border-radius: 16px; transition: border-color .15s, box-shadow .15s; }
+.login-panel .form-control:hover { border-color: #5566cf; }
+.login-panel .form-control:focus { border-color: var(--yellow); box-shadow: 0 0 0 4px rgba(255, 208, 40, .18), 0 0 28px rgba(255, 208, 40, .22); outline: 0; }
+.login-panel .btn-go { min-height: 60px; font-size: 1.1rem; }
+.login-panel .form-text { margin-bottom: 0; }
+
+.login-register h1 { font-size: clamp(1.5rem, 1.1rem + 1vw, 1.75rem); margin-bottom: 1.3rem; }
+
+.login-links { margin-top: 1.4rem; text-align: center; }
+.login-links p { margin-bottom: .45rem; }
+
+/* Tombol mata untuk melihat password. */
+.password-field { position: relative; }
+.password-field .form-control { padding-right: 3.8rem; }
+.password-field .form-control::-ms-reveal { display: none; } /* tombol mata bawaan Edge, supaya tidak dobel */
+.password-eye { position: absolute; top: 50%; right: .5rem; transform: translateY(-50%); width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; border-radius: 12px; color: var(--ink-soft); font-size: 1.3rem; }
+.password-eye:hover, .password-eye[aria-pressed="true"] { color: var(--yellow); }
+
+@keyframes login-logo-in { from { opacity: 0; transform: scale(.7) rotate(-4deg); } }
+@keyframes login-float { from { transform: translateY(-7px); } to { transform: translateY(7px); } }
+@keyframes login-panel-in { from { opacity: 0; transform: translateX(36px); } }
+
+/* --- Laptop kecil dan tablet ------------------------------------------- */
+@media (max-width: 1200px) {
+  .login { --split: 48%; grid-template-columns: 47fr 53fr; }
+  .login-panel { width: min(100% - 3rem, 360px); margin-inline: auto 2rem; }
+}
+
+/* --- HP dan layar sempit: logo di atas, formulir di bawah -------------- */
+@media (max-width: 960px) {
+  .login { --tilt: 190deg; --split: 40%; grid-template-columns: minmax(0, 1fr); grid-template-rows: 38% 1fr; height: max(100dvh, var(--shortest, 760px)); }
+  .login:has(.alert) { height: max(100dvh, var(--shortest, 760px) + 180px); }
+  .login-register { --shortest: 940px; grid-template-rows: 30% 1fr; --split: 31%; }
+  .login-stage { padding: 1rem 1rem 1.6rem; height: 100%; }
+  .login-logo { width: min(72vw, 300px); }
+  .login-panel { width: min(100% - 3rem, 390px); margin-inline: auto; padding-block: 2.4rem 1.2rem; align-self: start; }
+  .login-panel h1 { margin-bottom: 1.1rem; }
+}

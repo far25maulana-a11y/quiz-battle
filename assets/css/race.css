@@ -1,0 +1,63 @@
+/* =====================================================================
+   Balapan di layar guru: stadion malam selebar layar.
+   Ukuran lajur (--lane, --lanes, --body, --name, --start, --finish) dari race.js.
+   ===================================================================== */
+.stage.is-racing { padding-bottom: 0; }
+/* Pengaturan disembunyikan sebentar supaya lintasannya lebih tinggi. */
+.stage.is-racing .control-bar .form-check, .stage.is-racing .control-bar [data-bs-target="#igModal"] { display: none; }
+.stage.is-racing .stage-body { width: 100%; max-width: none; padding: 0; }
+
+.race { position: relative; display: flex; flex-direction: column; overflow: hidden; background: linear-gradient(#0c123a, #26307f 26%); }
+.race-head { position: relative; z-index: 3; display: flex; justify-content: space-between; align-items: center; gap: 1rem 2rem; padding: .7rem 1.4rem; background: linear-gradient(rgba(7, 11, 38, .92), rgba(7, 11, 38, .6)); min-height: 4.6rem; }
+.race-head p { color: var(--ink-soft); font-weight: 600; }
+.race-head h2 { margin: 0; font-size: clamp(1.1rem, .8rem + 1.2vw, 1.8rem); overflow-wrap: anywhere; }
+.race-top { list-style: none; margin: 0; padding: 0; display: flex; gap: .6rem; }
+.race-top li { display: flex; align-items: center; gap: .5rem; background: var(--navy-700); border-radius: 10px; padding: .3rem .8rem .3rem .3rem; font-weight: 700; animation: drop-in .35s cubic-bezier(.2, 1.4, .5, 1) both; }
+.race-top li:nth-child(2) { animation-delay: .12s; }
+.race-top li:nth-child(3) { animation-delay: .24s; }
+.race-top b { width: 1.7rem; height: 1.7rem; display: grid; place-items: center; border-radius: 7px; background: #e39a5b; color: var(--navy-950); font-family: var(--display); }
+.race-top li:nth-child(1) b { background: var(--yellow); }
+.race-top li:nth-child(2) b { background: #dfe5ff; }
+.race-top span:nth-child(2) { max-width: 9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.race-top .num { color: var(--ink-soft); }
+@media (max-width: 991.98px) { .race-top li:nth-child(n + 2), .race-top .num { display: none; } }
+
+/* Penonton: dua baris kepala yang bergantian melompat. */
+.race-crowd { position: relative; flex: 1; min-height: 50px; overflow: hidden; }
+.race-crowd i { position: absolute; inset: 0 -40px; background-repeat: repeat-x; background-position: 0 100%; background-size: 208px 64px; background-image:
+  radial-gradient(circle at 16px 26px, #ffd9b8 0 9px, transparent 9.5px), radial-gradient(ellipse at 16px 60px, #7a3ff2 0 17px, transparent 17.5px),
+  radial-gradient(circle at 68px 26px, #c98d63 0 9px, transparent 9.5px), radial-gradient(ellipse at 68px 60px, #1e7bff 0 17px, transparent 17.5px),
+  radial-gradient(circle at 120px 26px, #e8b48c 0 9px, transparent 9.5px), radial-gradient(ellipse at 120px 60px, #ffd028 0 17px, transparent 17.5px),
+  radial-gradient(circle at 172px 26px, #ffd9b8 0 9px, transparent 9.5px), radial-gradient(ellipse at 172px 60px, #c4adff 0 17px, transparent 17.5px); }
+.race-crowd i:first-child { left: -66px; bottom: 22px; filter: brightness(.5); }
+.race-crowd i:last-child { bottom: -14px; filter: brightness(.78); }
+.is-live .race-crowd i, .is-finished .race-crowd i { animation: crowd .32s ease-in-out infinite alternate; }
+.is-live .race-crowd i:first-child, .is-finished .race-crowd i:first-child { animation-delay: -.32s; }
+@keyframes crowd { to { transform: translateY(-9px); } }
+
+/* Lintasan */
+.race-track { position: relative; flex: none; height: calc(var(--lane) * var(--lanes)); border-top: 8px solid #fff; box-sizing: content-box; background:
+  repeating-linear-gradient(transparent 0 calc(var(--lane) - 2px), rgba(255, 255, 255, .55) calc(var(--lane) - 2px) var(--lane)),
+  repeating-linear-gradient(#5a35c9 0 var(--lane), #2f62d9 var(--lane) calc(var(--lane) * 2)); }
+.race-start { position: absolute; inset: 0 auto 0 var(--start); width: 5px; background: #fff; }
+.race-finish { position: absolute; inset: 0 auto 0 calc(var(--finish) - 13px); width: 26px; background: repeating-conic-gradient(#fff 0 25%, #0c123a 0 50%) 0 0 / 13px 13px; }
+.race-finish span { position: absolute; bottom: 100%; left: 50%; transform: translate(-50%, -8px); padding: .2rem .7rem; border-radius: 8px 8px 0 0; background: var(--yellow); color: var(--navy-950); font-family: var(--display); font-weight: 800; font-size: .95rem; }
+
+/* Pelari */
+.runner { position: absolute; left: 0; top: 0; width: var(--body); will-change: transform; }
+.runner::before { content: ""; position: absolute; left: 14%; right: 14%; bottom: -4px; height: 9px; border-radius: 50%; background: rgba(7, 11, 38, .35); }
+.runner-name { position: absolute; left: 50%; top: calc(var(--body) * 172 / 120 + 1px); transform: translateX(-50%); display: flex; align-items: center; gap: .3rem; max-width: var(--name); padding: 0 5px; border-radius: 6px; overflow: hidden; background: rgba(7, 11, 38, .88); font-size: clamp(11px, calc(var(--body) * .15), 14px); line-height: 17px; font-weight: 700; white-space: nowrap; }
+.runner-name b { min-width: 18px; margin-left: -5px; padding: 0 4px; text-align: center; border-radius: 6px 0 0 6px; background: var(--navy-600); }
+.runner-name span { overflow: hidden; text-overflow: ellipsis; }
+.is-solo .runner-name { left: auto; right: calc(100% + 2px); top: auto; bottom: 16%; transform: none; max-width: 126px; font-size: 14px; line-height: 22px; }
+.is-solo .runner-name b { min-width: 22px; }
+.is-first .runner-name b { background: var(--yellow); color: var(--navy-950); }
+.is-first::after { content: ""; position: absolute; left: 50%; top: -4%; width: 38%; aspect-ratio: 40 / 26; transform: translateX(-50%) rotate(-6deg); background: url("../img/karakter/mahkota.svg") center / contain no-repeat; }
+.runner-gain { position: absolute; left: 50%; bottom: 93%; padding: .1rem .5rem; border-radius: 8px; background: #0c6b4c; font-family: var(--display); font-weight: 800; font-size: clamp(.72rem, calc(var(--body) * .16), 1.1rem); white-space: nowrap; animation: gain 2.4s ease-out both; }
+.runner-gain.is-minus { background: #a3203b; }
+@keyframes gain { 0% { transform: translate(-50%, 30%) scale(.4); opacity: 0; } 15% { transform: translate(-50%, 0) scale(1.08); opacity: 1; } 75% { transform: translate(-50%, -20%); opacity: 1; } 100% { transform: translate(-50%, -70%); opacity: 0; } }
+
+/* Kelas besar: gerakan patah-patah seperti kartun, jauh lebih ringan untuk komputer lama. */
+.is-crowded .avatar.is-running, .is-crowded .avatar.is-running * { animation-timing-function: steps(3); }
+.is-crowded .avatar .tail, .is-crowded .avatar .wing, .is-crowded .avatar .flame { animation: none; }
+.is-crowded .runner-gain { display: none; }
