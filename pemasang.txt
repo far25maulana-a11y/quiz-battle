@@ -1,0 +1,72 @@
+<?php
+/**
+ * Memindahkan isi database laptop ke hosting, satu kali. Diunggah oleh alat di
+ * folder hosting/ dengan nama acak, lalu menghapus dirinya sendiri setelah selesai.
+ */
+declare(strict_types=1);
+
+require __DIR__ . '/includes/functions.php';
+
+$data = __DIR__ . '/database/' . basename(__FILE__, '.php') . '.sql';
+$problem = null;
+$message = '';
+try {
+    // Baris pertama: daftar file beserta sidik jarinya. Baris berikutnya: isi database.
+    $lines = is_file($data) ? file($data, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) : [];
+    $sums = json_decode((string) array_shift($lines), true);
+    if (!is_array($sums) || $lines === []) {
+        throw new UserError('Data dari laptop belum sampai. Unggah lagi dari halaman unggah di laptop.');
+    }
+    $broken = array_filter(array_keys($sums), static fn (string $file): bool => !is_file(__DIR__ . '/' . $file) || md5_file(__DIR__ . '/' . $file) !== $sums[$file]);
+    if ($broken !== []) {
+        throw new UserError(count($broken) . ' file belum terkirim utuh, misalnya ' . reset($broken) . '. Unggah lagi dari halaman unggah di laptop.');
+    }
+
+    $pdo = db();
+    if ($pdo->query("SHOW TABLES LIKE 'users'")->fetch() !== false) {
+        $message = 'Database online sudah berisi, jadi isinya tidak diubah. Hanya file aplikasinya yang diperbarui.';
+    } else {
+        @set_time_limit(120);
+        $pdo->exec('SET FOREIGN_KEY_CHECKS = 0');
+        $tables = [];
+        try {
+            foreach ($lines as $line) {
+                $sql = json_decode($line, true, 4, JSON_THROW_ON_ERROR);
+                $pdo->exec($sql);
+                if (preg_match('/^CREATE TABLE IF NOT EXISTS (`\w+`)/', $sql, $match)) {
+                    $tables[] = $match[1];
+                }
+            }
+        } catch (Throwable $e) {
+            // Tadi kosong, jadi dikosongkan lagi supaya unggahan berikutnya mulai dari awal.
+            if ($tables !== []) {
+                $pdo->exec('DROP TABLE IF EXISTS ' . implode(',', $tables));
+            }
+            throw $e;
+        }
+        $pdo->exec('SET FOREIGN_KEY_CHECKS = 1');
+        $message = 'Kuis, akun guru, dan riwayat dari laptop sudah pindah ke internet.';
+    }
+    array_map('unlink', [...glob(__DIR__ . '/database/pasang-*.sql') ?: [], ...glob(__DIR__ . '/pasang-*.php') ?: []]);
+} catch (Throwable $e) {
+    error_log('[pemasang] ' . $e->getMessage());
+    $problem = match (true) {
+        $e instanceof UserError => $e->getMessage(),
+        $e instanceof PDOException && in_array((int) $e->getCode(), [1044, 1045, 1049, 2002], true)
+            => 'Database hosting belum tersambung. Periksa MySQL Hostname, nama database, dan password di halaman unggah, lalu unggah lagi.',
+        default => 'Isi database belum berhasil dipindahkan. Kabari Claude dengan pesan ini: ' . $e->getMessage(),
+    };
+}
+
+$pageTitle = $problem === null ? 'Situs sudah online' : 'Hampir selesai';
+require __DIR__ . '/includes/header.php';
+?>
+<main class="container py-5" style="max-width: 560px">
+    <div class="panel text-center">
+        <img src="<?= e(asset('img/logo-furqquiz.webp')) ?>" width="260" height="181" alt="<?= e(APP_NAME) ?>">
+        <h1 class="h3 mt-3"><?= e($pageTitle) ?></h1>
+        <p id="hasil"><?= e($problem ?? $message) ?></p>
+        <?php if ($problem === null): ?><a class="btn btn-go" href="<?= e(url('admin/login.php')) ?>">Login guru</a><?php endif ?>
+    </div>
+</main>
+<?php require __DIR__ . '/includes/footer.php';

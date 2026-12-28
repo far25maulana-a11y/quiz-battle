@@ -1,0 +1,8 @@
+assets/uploads/avatars/*
+!assets/uploads/avatars/.gitkeep
+assets/uploads/covers/*
+!assets/uploads/covers/.gitkeep
+assets/uploads/music/*
+!assets/uploads/music/.gitkeep
+assets/uploads/questions/*
+!assets/uploads/questions/.gitkeep

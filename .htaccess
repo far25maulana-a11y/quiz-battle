@@ -1,0 +1,8 @@
+# Matikan daftar isi folder.
+Options -Indexes
+DirectoryIndex index.php
+
+# Sembunyikan file yang bukan untuk pengunjung.
+<FilesMatch "(^\.|\.(sql|md|log|ini|bak)$)">
+    Require all denied
+</FilesMatch>
